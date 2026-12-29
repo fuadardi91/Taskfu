@@ -1484,7 +1484,7 @@
 
             let html = '';
             for (let i = 0; i < firstDayIndex; i++) {
-                html += `<div class="min-h-[86px] p-2 rounded-2xl glass-card opacity-35"></div>`;
+                html += `<div class="min-h-[52px] md:min-h-[88px] p-1.5 md:p-2 rounded-xl md:rounded-2xl glass-card opacity-35"></div>`;
             }
             for (let i = 1; i <= totalDays; i++) {
                 const dStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
@@ -1496,14 +1496,19 @@
 
                 html += `
                     <div onclick="handleCalendarDateClick('${dStr}', ${hasTasks})"
-                        class="min-h-[86px] p-2 rounded-2xl glass-card border ${borderClass} cursor-pointer flex flex-col justify-between">
+                        class="min-h-[52px] md:min-h-[88px] p-1.5 md:p-2 rounded-xl md:rounded-2xl glass-card border ${borderClass} cursor-pointer flex flex-col justify-start gap-1 md:gap-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold ${isToday ? 'text-emerald-400' : ''}">${i}</span>
-                            ${hasTasks ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold" title="Jumlah Task">${dayTasks.length}</span>` : ''}
+                            <span class="text-xs font-bold leading-none ${isToday ? 'text-emerald-400' : ''}">${i}</span>
+                            ${hasTasks ? `<span class="hidden md:inline-block text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold leading-none" title="Jumlah Task">${dayTasks.length}</span>` : ''}
                         </div>
-                        <div class="flex items-center gap-1 flex-nowrap overflow-hidden mt-1 min-h-[12px]">
+                        <div class="flex items-center gap-1 flex-nowrap overflow-hidden min-h-[8px]">
                             ${dayTasks.slice(0, 5).map(t => `
-                                <span class="w-2 h-2 rounded-full shrink-0 ${priorityDotClass(t.priority)} ${t.status === 'Completed' ? 'opacity-40' : ''}" title="${escapeHtml(t.title)}"></span>
+                                <span class="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full shrink-0 ${priorityDotClass(t.priority)} ${t.status === 'Completed' ? 'opacity-40' : ''}" title="${escapeHtml(t.title)}"></span>
+                            `).join('')}
+                        </div>
+                        <div class="hidden md:block space-y-0.5 mt-0.5">
+                            ${dayTasks.slice(0, 2).map(t => `
+                                <div class="text-[10px] leading-tight truncate px-1.5 py-0.5 rounded-md glass-panel ${t.status === 'Completed' ? 'line-through opacity-50' : ''}">${escapeHtml(t.title)}</div>
                             `).join('')}
                         </div>
                     </div>
