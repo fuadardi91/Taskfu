@@ -2,8 +2,11 @@
 <html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Task Fufu - Kerjain Deadline jangan sampai Dead</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#080a09">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -350,6 +353,37 @@
                 display: none;
             }
         }
+        /* Prevent iOS/Mobile PWA auto-zoom on input focus */
+        @media (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+            #mobile-hero-row {
+                display: flex;
+                flex-direction: column;
+            }
+            #mobile-search-wrap {
+                order: 2;
+                margin-top: 0.25rem;
+            }
+            #mobile-title-wrap {
+                order: 1;
+            }
+        }
+
+        /* Extend ambient background into PWA notch / status bar safe area */
+        .ambient-bg {
+            top: calc(-1 * env(safe-area-inset-top, 0px));
+            height: calc(100vh + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+        }
+        .main-shell {
+            padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+        }
+        @media (min-width: 769px) {
+            .main-shell {
+                padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+            }
+        }
     </style>
 </head>
 <body>
@@ -388,8 +422,8 @@
         <!-- LIST VIEW -->
         <section id="list-view-container" class="space-y-5">
             <!-- HEADER ROW: Judul Besar kiri + Search kanan (desktop >768px), tumpuk di mobile -->
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div onclick="openProgressDrawer()" class="flex items-center justify-between gap-4 px-1 pt-1 pb-1 cursor-pointer group">
+            <div id="mobile-hero-row" class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div id="mobile-title-wrap" onclick="openProgressDrawer()" class="flex items-center justify-between gap-4 px-1 pt-1 pb-1 cursor-pointer group">
                     <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-none">Semangat Fu!</h2>
                     <!-- Mobile mini ring (hidden on desktop >=768px) -->
                     <div class="relative w-11 h-11 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition md:hidden">
@@ -404,17 +438,17 @@
                 </div>
 
                 <!-- SEARCH BAR -->
-                <div class="glass-panel rounded-full p-1.5 pl-4 flex items-center gap-2 w-full md:max-w-md">
+                <div id="mobile-search-wrap" class="hidden md:flex glass-panel rounded-full p-1.5 pl-4 items-center gap-2 w-full md:max-w-md">
                     <svg class="w-4 h-4 text-muted-theme shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8"></circle>
                         <path d="m21 21-4.3-4.3"></path>
                     </svg>
-                    <input type="text" id="search-input" oninput="renderTasks()" placeholder="Search task here..."
+                    <input type="text" id="search-input-desktop" oninput="renderTasks('desktop')" placeholder="Search task here..."
                         class="bg-transparent border-0 text-sm flex-1 min-w-0 focus:outline-none py-1.5 placeholder:text-[color:var(--text-muted)]">
-                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden w-7 h-7 rounded-full glass-card items-center justify-center text-muted-theme hover:text-current cursor-pointer" aria-label="Hapus pencarian">
+                    <button id="btn-clear-search-desktop" onclick="clearSearch('desktop')" class="hidden w-7 h-7 rounded-full glass-card items-center justify-center text-muted-theme hover:text-current cursor-pointer" aria-label="Hapus pencarian">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
                     </button>
-                    <button onclick="renderTasks()" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer transition shrink-0">
+                    <button onclick="renderTasks('desktop')" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer transition shrink-0">
                         Search
                     </button>
                 </div>
@@ -463,6 +497,22 @@
                     <div id="todo-carousel" class="carousel-track"></div>
                 </div>
             </div>
+
+                            <!-- SEARCH BAR -->
+                <div id="mobile-search-wrap" class="flex md:hidden glass-panel rounded-full p-1.5 pl-4 items-center gap-2 w-full">
+                    <svg class="w-4 h-4 text-muted-theme shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input type="text" id="search-input-mobile" oninput="renderTasks('mobile')" placeholder="Search task here..."
+                        class="bg-transparent border-0 text-sm flex-1 min-w-0 focus:outline-none py-1.5 placeholder:text-[color:var(--text-muted)]">
+                    <button id="btn-clear-search-mobile" onclick="clearSearch('mobile')" class="hidden w-7 h-7 rounded-full glass-card items-center justify-center text-muted-theme hover:text-current cursor-pointer" aria-label="Hapus pencarian">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                    </button>
+                    <button onclick="renderTasks('mobile')" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer transition shrink-0">
+                        Search
+                    </button>
+                </div>
 
             <!-- FILTER -->
             <div id="filter-container" class="space-y-3 pt-1">
@@ -1151,9 +1201,25 @@
 
         function exitCalendarDetail() { switchView('calendar'); }
 
-        function clearSearch() {
-            document.getElementById('search-input').value = '';
-            renderTasks();
+        function getActiveSearchInput(source = null) {
+            const desk = document.getElementById('search-input-desktop');
+            const mob = document.getElementById('search-input-mobile');
+            if (source === 'desktop' && desk) {
+                if (mob) mob.value = desk.value;
+                return desk;
+            }
+            if (source === 'mobile' && mob) {
+                if (desk) desk.value = mob.value;
+                return mob;
+            }
+            return (window.innerWidth <= 768 ? mob : desk) || desk || mob;
+        }
+        function clearSearch(source = null) {
+            const desk = document.getElementById('search-input-desktop');
+            const mob = document.getElementById('search-input-mobile');
+            if (desk) desk.value = '';
+            if (mob) mob.value = '';
+            renderTasks(source);
         }
 
         function filterStatus(status) {
@@ -1213,16 +1279,19 @@
                 </div>`;
         }
 
-        function renderTasks() {
+        function renderTasks(source = null) {
             const listEl = document.getElementById('task-list');
-            const searchVal = document.getElementById('search-input').value;
+            const activeInput = getActiveSearchInput(source);
+            const searchVal = activeInput ? activeInput.value : '';
             const searchQuery = searchVal.toLowerCase();
             const catFilter = document.getElementById('category-filter').value;
-            const clearBtn = document.getElementById('btn-clear-search');
-            if (clearBtn) {
-                clearBtn.classList.toggle('hidden', !searchVal);
-                clearBtn.classList.toggle('flex', Boolean(searchVal));
-            }
+            ['btn-clear-search-desktop', 'btn-clear-search-mobile'].forEach(id => {
+                const clearBtn = document.getElementById(id);
+                if (clearBtn) {
+                    clearBtn.classList.toggle('hidden', !searchVal);
+                    clearBtn.classList.toggle('flex', Boolean(searchVal));
+                }
+            });
 
             let filtered = tasks.filter(t => {
                 const matchStatus = currentFilterStatus === 'all' || t.status === currentFilterStatus;
@@ -1432,12 +1501,9 @@
                             <span class="text-xs font-bold ${isToday ? 'text-emerald-400' : ''}">${i}</span>
                             ${hasTasks ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold" title="Jumlah Task">${dayTasks.length}</span>` : ''}
                         </div>
-                        <div class="space-y-1 mt-1">
-                            ${dayTasks.slice(0, 2).map(t => `
-                                <div class="text-[10px] truncate px-1.5 py-0.5 rounded-md glass-panel flex items-center gap-1.5 ${t.status === 'Completed' ? 'line-through opacity-50' : ''}">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 ${priorityDotClass(t.priority)}"></span>
-                                    <span class="truncate">${escapeHtml(t.title)}</span>
-                                </div>
+                        <div class="flex items-center gap-1 flex-nowrap overflow-hidden mt-1 min-h-[12px]">
+                            ${dayTasks.slice(0, 5).map(t => `
+                                <span class="w-2 h-2 rounded-full shrink-0 ${priorityDotClass(t.priority)} ${t.status === 'Completed' ? 'opacity-40' : ''}" title="${escapeHtml(t.title)}"></span>
                             `).join('')}
                         </div>
                     </div>
@@ -1535,6 +1601,37 @@
             viewMonth = m - 1;
             renderCalendarDetail();
         }
+
+
+        // Global Escape key handler to close any open modal/drawer
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const deleteModal = document.getElementById('delete-confirm-modal');
+            if (deleteModal && !deleteModal.classList.contains('hidden')) {
+                closeDeleteModal();
+                return;
+            }
+            const statusPicker = document.getElementById('status-picker-modal');
+            if (statusPicker && !statusPicker.classList.contains('hidden')) {
+                closeStatusPicker();
+                return;
+            }
+            const taskModal = document.getElementById('task-modal');
+            if (taskModal && !taskModal.classList.contains('hidden')) {
+                closeModal();
+                return;
+            }
+            const settingsModal = document.getElementById('settings-modal');
+            if (settingsModal && !settingsModal.classList.contains('hidden')) {
+                closeSettingsModal();
+                return;
+            }
+            const progressDrawer = document.getElementById('progress-drawer');
+            if (progressDrawer && !progressDrawer.classList.contains('hidden')) {
+                closeProgressDrawer();
+                return;
+            }
+        });
 
         updateNavPillState();
         fetchTasks();
