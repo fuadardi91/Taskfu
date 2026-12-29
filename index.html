@@ -1,113 +1,741 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task Fufu - Kerjain Deadline jangan sampai Dead</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        :root {
+            --bg-canvas: #080a09;
+            --bg-glow-1: rgba(16, 185, 129, 0.16);
+            --bg-glow-2: rgba(244, 63, 94, 0.14);
+            --bg-glow-3: rgba(245, 158, 11, 0.08);
+            --surface-glass: rgba(18, 22, 20, 0.78);
+            --surface-card: rgba(255, 255, 255, 0.045);
+            --surface-card-hover: rgba(255, 255, 255, 0.085);
+            --surface-pill: rgba(15, 18, 17, 0.84);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-primary: #f4f4f6;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-mint: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --accent-glow: rgba(16, 185, 129, 0.42);
+            --modal-backdrop: rgba(0, 0, 0, 0.65);
+        }
+
+        html[data-theme="light"] {
+            --bg-canvas: #f2f5f3;
+            --bg-glow-1: rgba(16, 185, 129, 0.14);
+            --bg-glow-2: rgba(244, 63, 94, 0.10);
+            --bg-glow-3: rgba(245, 158, 11, 0.08);
+            --surface-glass: rgba(255, 255, 255, 0.80);
+            --surface-card: rgba(255, 255, 255, 0.76);
+            --surface-card-hover: rgba(255, 255, 255, 0.96);
+            --surface-pill: rgba(255, 255, 255, 0.88);
+            --border-glass: rgba(15, 23, 42, 0.12);
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-mint: #059669;
+            --accent-rose: #e11d48;
+            --accent-amber: #d97706;
+            --accent-glow: rgba(5, 150, 105, 0.30);
+            --modal-backdrop: rgba(15, 23, 42, 0.38);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.28s ease, color 0.28s ease;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 12% 10%, var(--bg-glow-1), transparent 42%),
+                radial-gradient(circle at 88% 18%, var(--bg-glow-2), transparent 44%),
+                radial-gradient(circle at 50% 90%, var(--bg-glow-3), transparent 48%);
+        }
+
+        .glass-panel {
+            background: var(--surface-glass);
+            backdrop-filter: blur(22px) saturate(155%);
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+            border: 1px solid var(--border-glass);
+        }
+
+        .glass-card {
+            background: var(--surface-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            background: var(--surface-card-hover);
+            border-color: var(--border-glass);
+        }
+
+        .input-glass {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .input-glass:focus {
+            outline: none;
+            border-color: var(--accent-mint);
+            background: var(--surface-card-hover);
+        }
+        .input-glass::placeholder { color: var(--text-muted); }
+
+        .text-secondary-theme { color: var(--text-secondary); }
+        .text-muted-theme { color: var(--text-muted); }
+        .border-subtle-theme { border-color: var(--border-subtle); }
+
+        /* Carousel Vibrant Cards (Referensi) */
+        .carousel-track {
+            display: flex;
+            gap: 0.875rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding-bottom: 0.35rem;
+            -webkit-overflow-scrolling: touch;
+        }
+        .carousel-track::-webkit-scrollbar { height: 5px; }
+        .carousel-track::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+
+        .hero-slide-card {
+            flex: 0 0 78%;
+            max-width: 320px;
+            scroll-snap-align: start;
+            border-radius: 1.5rem;
+            padding: 1rem 1.15rem;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+            cursor: pointer;
+        }
+        @media (min-width: 640px) {
+            .hero-slide-card { flex: 0 0 47%; max-width: 330px; }
+        }
+        .hero-slide-card:hover { transform: translateY(-2px); }
+
+        .tone-high {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.95), rgba(225, 29, 72, 0.92));
+            color: #ffffff;
+            box-shadow: 0 12px 26px rgba(244, 63, 94, 0.22);
+        }
+        .tone-medium {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.97), rgba(245, 158, 11, 0.94));
+            color: #18181b;
+            box-shadow: 0 12px 26px rgba(245, 158, 11, 0.20);
+        }
+        .tone-low {
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.95), rgba(16, 185, 129, 0.92));
+            color: #06281e;
+            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.20);
+        }
+
+        /* Minimalist Swipeable Task Row */
+        .swipe-row-wrap {
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+        }
+        .swipe-underlay {
+            position: absolute;
+            inset: 0;
+            background: var(--surface-card-hover);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            padding-left: 1.25rem;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 0.75rem;
+            pointer-events: none;
+        }
+        .swipe-surface {
+            position: relative;
+            z-index: 2;
+            touch-action: pan-y;
+            transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+            user-select: none;
+        }
+        .swipe-surface.is-dragging {
+            transition: none;
+        }
+
+        /* Floating Bottom Pill Nav */
+        .nav-pill {
+            background: var(--surface-pill);
+            backdrop-filter: blur(24px) saturate(170%);
+            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+            transition: width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        padding 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-radius 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .nav-pill.is-collapsed {
+            width: 56px;
+            height: 56px;
+            padding: 0;
+            border-radius: 9999px;
+            justify-content: center;
+        }
+        .nav-pill.is-collapsed .nav-tabs-inner {
+            opacity: 0;
+            transform: scale(0.75);
+            pointer-events: none;
+            width: 0;
+            overflow: hidden;
+        }
+        .nav-pill:not(.is-collapsed) .nav-back-inner {
+            opacity: 0;
+            transform: scale(0.6);
+            pointer-events: none;
+            position: absolute;
+        }
+        .nav-pill.is-collapsed .nav-back-inner {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .fab-plus {
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 25%, #34d399, var(--accent-mint) 68%);
+            box-shadow: 0 10px 28px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,0.45);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+        }
+        .fab-plus:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 14px 34px var(--accent-glow);
+        }
+        .fab-plus:active { transform: scale(0.94); }
+
+        /* Progress Drawer */
+        .drawer-backdrop {
+            background: var(--modal-backdrop);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.26s ease;
+        }
+        .drawer-sheet {
+            transform: translateY(100%);
+            transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .drawer-open .drawer-sheet { transform: translateY(0); }
+
+        .sheet-enter {
+            animation: sheetPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        @keyframes sheetPop {
+            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Desktop View (> 768px) */
+        @media (min-width: 769px) {
+            #todo-carousel {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 0.875rem;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                scroll-behavior: smooth;
+                padding-bottom: 0.5rem;
+            }
+            #todo-carousel .hero-slide-card {
+                flex: 0 0 calc((100% - 1.75rem) / 3);
+                max-width: calc((100% - 1.75rem) / 3);
+                min-width: 240px;
+            }
+            #task-list {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.75rem;
+            }
+        }
+
+        /* Desktop Top-Left Pillbox Sidebar (> 768px) — dedicated left lane, no overlap */
+        @media (min-width: 769px) {
+            #bottom-nav-wrap {
+                position: fixed;
+                top: 1.5rem;
+                left: 1.25rem;
+                bottom: auto;
+                right: auto;
+                transform: none;
+                width: auto;
+                height: auto;
+                padding: 0;
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                background: transparent;
+                border: none;
+                pointer-events: none;
+            }
+            #main-nav-pill {
+                flex-direction: column;
+                height: auto;
+                width: 60px;
+                padding: 0.5rem;
+                border-radius: 9999px;
+                background: var(--surface-pill);
+                border: 1px solid var(--border-glass);
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+                backdrop-filter: blur(24px) saturate(170%);
+                -webkit-backdrop-filter: blur(24px) saturate(170%);
+                gap: 0.375rem;
+                pointer-events: auto;
+            }
+            #main-nav-pill .nav-tabs-inner {
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+                align-items: center;
+            }
+            #main-nav-pill #btn-list,
+            #main-nav-pill #btn-calendar,
+            #main-nav-pill #btn-add-sidebar {
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 9999px;
+            }
+            #main-nav-pill .nav-label {
+                display: none;
+            }
+            #fab-plus-mobile {
+                display: none;
+            }
+            #btn-add-sidebar {
+                display: flex;
+            }
+            /* Reserve dedicated left lane — override Tailwind mx-auto so it NEVER goes under the pillbox */
+            .main-shell {
+                margin-left: 92px !important;
+                margin-right: auto !important;
+                width: calc(100% - 92px);
+                max-width: 1400px;
+                padding-left: 1.25rem;
+                padding-right: 2rem;
+            }
+        }
+        @media (max-width: 768px) {
+            #btn-add-sidebar {
+                display: none;
+            }
+        }
     </style>
 </head>
-<body class="bg-[#09090b] text-zinc-100 min-h-screen p-4 md:p-8">
+<body>
+    <div class="ambient-bg"></div>
 
-    <div class="max-w-4xl mx-auto">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-[#27272a]">
-            <div>
-                <h1 class="text-3xl font-bold tracking-tight text-white flex items-center gap-2">
-                    ⚡ Task Fufu 
-                    <span id="sync-status" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-normal border border-amber-500/30">Connecting...</span>
-                </h1>
-                <p class="text-sm text-zinc-400 mt-1 italic">"Kerjain Deadline jangan sampai Dead"</p>
-            </div>
-            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 text-sm cursor-pointer">
-                + Tambah Task Baru
-            </button>
-        </header>
-
-        <!-- View Switcher & Filter -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 bg-[#121216] p-3 rounded-2xl border border-[#27272a]">
-            <div class="flex bg-zinc-900 p-1 rounded-xl border border-[#27272a]">
-                <button onclick="switchView('list')" id="btn-list" class="px-4 py-1.5 rounded-lg text-sm font-medium transition bg-indigo-600 text-white cursor-pointer">📋 List View</button>
-                <button onclick="switchView('calendar')" id="btn-calendar" class="px-4 py-1.5 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white cursor-pointer">📅 Calendar View</button>
-            </div>
-
-            <div id="filter-container" class="flex items-center gap-2">
-                <input type="text" id="search-input" oninput="renderTasks()" placeholder="Cari task..." class="bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-indigo-500 w-full sm:w-48">
-                <select id="category-filter" onchange="renderTasks()" class="bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-indigo-500">
-                    <option value="">Semua Kategori</option>
-                    <option value="Desain">Desain</option>
-                    <option value="Fastwork">Fastwork</option>
-                    <option value="Bumper">Bumper</option>
-                    <option value="Freelance">Freelance</option>
-                    <option value="Event">Event</option>
-                    <option value="Lainnya">Lainnya</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- LIST VIEW CONTAINER -->
-        <div id="list-view-container">
-            <!-- Status Tabs -->
-            <div class="flex gap-2 mb-6 overflow-x-auto pb-2" id="status-tabs">
-                <button onclick="filterStatus('all')" class="tab-btn px-4 py-1.5 rounded-xl border border-zinc-600 bg-zinc-800 text-white text-sm font-medium cursor-pointer">Semua</button>
-                <button onclick="filterStatus('To Do')" class="tab-btn px-4 py-1.5 rounded-xl border border-[#27272a] text-zinc-400 text-sm font-medium cursor-pointer">To Do</button>
-                <button onclick="filterStatus('In Progress')" class="tab-btn px-4 py-1.5 rounded-xl border border-[#27272a] text-zinc-400 text-sm font-medium cursor-pointer">In Progress</button>
-                <button onclick="filterStatus('Completed')" class="tab-btn px-4 py-1.5 rounded-xl border border-[#27272a] text-zinc-400 text-sm font-medium cursor-pointer">Completed</button>
-            </div>
-
-            <!-- Task List Render Target -->
-            <div id="task-list" class="space-y-3"></div>
-        </div>
-
-        <!-- CALENDAR VIEW CONTAINER -->
-        <div id="calendar-view-container" class="hidden bg-[#121216] border border-[#27272a] rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-6">
-                <h2 id="calendar-month-year" class="text-lg font-bold text-white"></h2>
-                <div class="flex items-center gap-2">
-                    <button onclick="changeMonth(-1)" class="p-2 bg-zinc-900 border border-[#27272a] rounded-xl text-zinc-300 cursor-pointer">◀</button>
-                    <button onclick="resetToCurrentMonth()" class="px-3 py-1.5 bg-zinc-900 border border-[#27272a] rounded-xl text-xs font-medium text-zinc-300 cursor-pointer">Hari Ini</button>
-                    <button onclick="changeMonth(1)" class="p-2 bg-zinc-900 border border-[#27272a] rounded-xl text-zinc-300 cursor-pointer">▶</button>
+    <div class="main-shell relative z-10 max-w-3xl md:max-w-7xl mx-auto px-4 pt-6 pb-32 md:pr-8 md:pt-8">
+        <!-- HEADER -->
+        <header class="flex items-center justify-between gap-3 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl glass-panel flex items-center justify-center shadow-inner">
+                    <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Task Fufu</h1>
+                    </div>
+                    <p class="text-xs text-secondary-theme mt-0.5">Kerjain Deadline jangan sampai Dead</p>
                 </div>
             </div>
-            
-            <!-- Legend Priority Color -->
-            <div class="flex items-center gap-4 mb-4 text-xs text-zinc-400 bg-zinc-900/50 p-2.5 rounded-xl border border-[#27272a]">
-                <span class="font-medium text-zinc-300">Prioritas:</span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> High</span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Medium</span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Low</span>
+
+            <div class="flex items-center gap-2">
+                
+
+                <button onclick="openSettingsModal()" aria-label="Pengaturan" title="Pengaturan"
+                    class="w-11 h-11 rounded-full glass-panel hover:scale-105 active:scale-95 transition flex items-center justify-center cursor-pointer">
+                    <svg class="w-5 h-5 text-secondary-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- LIST VIEW -->
+        <section id="list-view-container" class="space-y-5">
+            <!-- HEADER ROW: Judul Besar kiri + Search kanan (desktop >768px), tumpuk di mobile -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div onclick="openProgressDrawer()" class="flex items-center justify-between gap-4 px-1 pt-1 pb-1 cursor-pointer group">
+                    <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-none">Semangat Fu!</h2>
+                    <!-- Mobile mini ring (hidden on desktop >=768px) -->
+                    <div class="relative w-11 h-11 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center group-hover:scale-105 transition md:hidden">
+                        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                            <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14"></circle>
+                            <circle id="hero-ring-high" cx="60" cy="60" r="46" fill="none" stroke="#f43f5e" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                            <circle id="hero-ring-medium" cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                            <circle id="hero-ring-low" cx="60" cy="60" r="46" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                        </svg>
+                        <span id="hero-progress-pct" class="absolute text-[10px] sm:text-xs font-extrabold tracking-tight">0%</span>
+                    </div>
+                </div>
+
+                <!-- SEARCH BAR -->
+                <div class="glass-panel rounded-full p-1.5 pl-4 flex items-center gap-2 w-full md:max-w-md">
+                    <svg class="w-4 h-4 text-muted-theme shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input type="text" id="search-input" oninput="renderTasks()" placeholder="Search task here..."
+                        class="bg-transparent border-0 text-sm flex-1 min-w-0 focus:outline-none py-1.5 placeholder:text-[color:var(--text-muted)]">
+                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden w-7 h-7 rounded-full glass-card items-center justify-center text-muted-theme hover:text-current cursor-pointer" aria-label="Hapus pencarian">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                    </button>
+                    <button onclick="renderTasks()" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer transition shrink-0">
+                        Search
+                    </button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-semibold text-zinc-500">
-                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+            <!-- DESKTOP 3-KOLOM ATAS: Kolom 1 Grafik + High/Med/Low, Kolom 2-3 Card Task (max 12) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <!-- Kolom 1 (Desktop only): Grafik Lingkaran + Keterangan High/Med/Low di kanan -->
+                <div onclick="openProgressDrawer()" class="hidden md:flex glass-panel rounded-3xl p-5 items-center justify-between gap-4 cursor-pointer hover:scale-[1.005] transition">
+                    <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                            <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="14"></circle>
+                            <circle id="desk-ring-high" cx="60" cy="60" r="46" fill="none" stroke="#f43f5e" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                            <circle id="desk-ring-medium" cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                            <circle id="desk-ring-low" cx="60" cy="60" r="46" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="desk-progress-pct" class="text-2xl font-extrabold tracking-tight">0%</span>
+                            <span id="desk-progress-fraction" class="text-[10px] text-secondary-theme font-medium">0 / 0 done</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 space-y-2 text-xs min-w-0">
+                        <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>High</span>
+                            <strong id="desk-stat-high" class="text-sm">0</strong>
+                        </div>
+                        <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Med</span>
+                            <strong id="desk-stat-medium" class="text-sm">0</strong>
+                        </div>
+                        <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Low</span>
+                            <strong id="desk-stat-low" class="text-sm">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom 2 & 3: Card Task (Carousel di mobile, Grid 3 kolom max 12 di desktop) -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <h3 id="carousel-heading" class="text-sm font-extrabold tracking-tight">To-Do Hari Ini</h3>
+                        </div>
+                        <span class="text-[11px] text-muted-theme">Geser kiri / kanan</span>
+                    </div>
+                    <div id="todo-carousel" class="carousel-track"></div>
+                </div>
             </div>
-            <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
-            
-            <div class="mt-6 pt-6 border-t border-[#27272a]" id="calendar-details-section">
-                <h3 class="text-sm font-semibold text-zinc-300 mb-3">Task Deadline tanggal: <span id="selected-date-text" class="text-indigo-400"></span></h3>
-                <div id="calendar-date-tasks" class="space-y-2"></div>
+
+            <!-- FILTER -->
+            <div id="filter-container" class="space-y-3 pt-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex gap-1.5 overflow-x-auto pb-1" id="status-tabs">
+                        <button onclick="filterStatus('all')" data-status="all" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-emerald-500 text-slate-950">Semua</button>
+                        <button onclick="filterStatus('To Do')" data-status="To Do" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition glass-card text-secondary-theme">To Do</button>
+                        <button onclick="filterStatus('In Progress')" data-status="In Progress" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition glass-card text-secondary-theme">In Progress</button>
+                        <button onclick="filterStatus('Completed')" data-status="Completed" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition glass-card text-secondary-theme">Completed</button>
+                    </div>
+
+                    <select id="category-filter" onchange="renderTasks()" class="input-glass text-xs rounded-full px-3.5 py-1.5 cursor-pointer font-medium">
+                        <option value="">Semua Kategori</option>
+                        <option value="Desain">Desain</option>
+                        <option value="Fastwork">Fastwork</option>
+                        <option value="Bumper">Bumper</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Event">Event</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3. DAFTAR TASK (1 kolom mobile, 3 kolom desktop) -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-muted-theme px-1">
+                    <span>Daftar Task</span>
+                    <span>Swipe kanan untuk selesai</span>
+                </div>
+                <div id="task-list" class="flex flex-col gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- CALENDAR VIEW (MONTH GRID + DESKTOP 2-KOLOM) -->
+        <section id="calendar-view-container" class="hidden grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-7 glass-panel rounded-3xl p-5 md:p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 id="calendar-month-year" class="text-lg font-extrabold tracking-tight"></h2>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeMonth(-1)" aria-label="Bulan sebelumnya" class="w-9 h-9 glass-card rounded-full flex items-center justify-center cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
+                        </button>
+                        <button onclick="resetToCurrentMonth()" class="px-3.5 py-1.5 glass-card rounded-full text-xs font-semibold cursor-pointer">Hari Ini</button>
+                        <button onclick="changeMonth(1)" aria-label="Bulan berikutnya" class="w-9 h-9 glass-card rounded-full flex items-center justify-center cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 mb-4 text-xs text-secondary-theme glass-card px-3.5 py-2.5 rounded-2xl">
+                    <span class="font-semibold">Prioritas:</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> High</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Medium</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Low</span>
+                    <span class="ml-auto text-[11px] text-muted-theme hidden sm:inline">Klik tanggal untuk lihat task</span>
+                </div>
+
+                <div class="grid grid-cols-7 gap-2 mb-2 text-center text-[11px] font-semibold text-muted-theme">
+                    <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+
+            <!-- Kolom Kanan (Desktop >768px): List Task untuk Tanggal yang Diklik -->
+            <div class="hidden md:block md:col-span-5 glass-panel rounded-3xl p-5 sticky top-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-muted-theme font-semibold">Tanggal Dipilih</p>
+                        <h3 id="cal-side-date-heading" class="text-base font-extrabold mt-0.5">-</h3>
+                    </div>
+                    <button onclick="openModal(selectedDateStr)" class="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer">+ Tambah</button>
+                </div>
+                <div id="cal-side-task-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- CALENDAR DAY DETAIL VIEW (KOLOM KIRI LIST TASK, TANPA TIMELINE JAM) -->
+        <section id="calendar-detail-container" class="hidden space-y-5">
+            <div class="glass-panel rounded-3xl p-4 md:p-5">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-muted-theme font-semibold">Detail Tanggal</p>
+                        <h2 id="detail-date-heading" class="text-lg md:text-xl font-extrabold mt-0.5"></h2>
+                    </div>
+                    <span id="detail-task-count" class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-bold">0 Task</span>
+                </div>
+                <div id="week-strip" class="grid grid-cols-7 gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Kolom Kiri: List Task Saja -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-4 md:p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-extrabold">List Task</h3>
+                        <button onclick="openModal(selectedDateStr)" class="text-xs text-emerald-400 hover:underline font-semibold cursor-pointer">+ Tambah Task</button>
+                    </div>
+                    <div id="detail-task-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Kolom Kanan: Ringkasan Tanggal -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-4 md:p-5 h-fit space-y-3">
+                    <h3 class="text-sm font-extrabold">Ringkasan Hari Ini</h3>
+                    <div id="detail-summary-stats" class="grid grid-cols-2 gap-2.5 text-center"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- FLOATING BOTTOM PILL NAVIGATIONS -->
+    <nav id="bottom-nav-wrap" aria-label="Navigasi Utama" class="fixed bottom-5 inset-x-0 z-40 flex items-center justify-between px-5 pointer-events-none">
+        <div id="main-nav-pill" class="nav-pill pointer-events-auto relative flex items-center h-14 p-1.5 rounded-full">
+            <div class="nav-tabs-inner flex items-center gap-1 transition-all duration-200">
+                <button onclick="switchView('list')" id="btn-list" title="List View" aria-label="List View" class="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+                        <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+                        <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+                    </svg>
+                    <span class="nav-label">List View</span>
+                </button>
+                <button onclick="switchView('calendar')" id="btn-calendar" title="Calendar View" aria-label="Calendar View" class="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition text-secondary-theme hover:text-current">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span class="nav-label">Calendar View</span>
+                </button>
+                <button onclick="openModal(currentViewMode === 'calendar-detail' ? selectedDateStr : null)" id="btn-add-sidebar" title="Tambah Task" aria-label="Tambah Task"
+                    class="items-center justify-center rounded-full text-secondary-theme hover:text-current cursor-pointer transition">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <button onclick="exitCalendarDetail()" id="btn-nav-back" aria-label="Kembali ke Kalender" title="Kembali"
+                class="nav-back-inner w-full h-full flex items-center justify-center rounded-full cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+            </button>
+        </div>
+
+        <button id="fab-plus-mobile" onclick="openModal(currentViewMode === 'calendar-detail' ? selectedDateStr : null)" aria-label="Tambah Task Baru" title="Tambah Task"
+            class="fab-plus pointer-events-auto flex items-center justify-center text-slate-950 cursor-pointer shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- PROGRESS DRAWER -->
+    <div id="progress-drawer" class="fixed inset-0 z-50 hidden flex items-end justify-center">
+        <div onclick="closeProgressDrawer()" class="drawer-backdrop absolute inset-0 opacity-0 transition-opacity duration-300" id="drawer-backdrop"></div>
+        <div class="drawer-sheet relative z-10 w-full max-w-lg glass-panel rounded-t-[2rem] border-b-0 p-6 pb-8 shadow-2xl">
+            <div class="flex justify-center mb-4 cursor-pointer" onclick="closeProgressDrawer()">
+                <div class="w-12 h-1.5 rounded-full bg-zinc-500/45"></div>
+            </div>
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-tight">Track Progress</h2>
+                    <p class="text-xs text-secondary-theme">Ringkasan penyelesaian & prioritas task</p>
+                </div>
+                <button onclick="closeProgressDrawer()" aria-label="Tutup drawer" class="w-9 h-9 rounded-full glass-card flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-6 mb-6">
+                <div class="relative w-40 h-40 shrink-0 flex items-center justify-center">
+                    <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                        <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="14"></circle>
+                        <circle id="ring-high" cx="60" cy="60" r="46" fill="none" stroke="#f43f5e" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                        <circle id="ring-medium" cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                        <circle id="ring-low" cx="60" cy="60" r="46" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 290"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="drawer-progress-pct" class="text-3xl font-extrabold tracking-tight">0%</span>
+                        <span id="drawer-progress-sub" class="text-[11px] text-secondary-theme font-medium">0 / 0 done</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full space-y-2.5 text-xs">
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> High</span>
+                        <span id="stat-high" class="font-bold">0</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Medium</span>
+                        <span id="stat-medium" class="font-bold">0</span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Low</span>
+                        <span id="stat-low" class="font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="glass-card rounded-2xl p-3">
+                    <p class="text-[11px] text-secondary-theme font-medium">To Do</p>
+                    <p id="stat-todo" class="text-lg font-extrabold mt-0.5">0</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3">
+                    <p class="text-[11px] text-secondary-theme font-medium">In Progress</p>
+                    <p id="stat-progress" class="text-lg font-extrabold mt-0.5 text-amber-400">0</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3">
+                    <p class="text-[11px] text-secondary-theme font-medium">Completed</p>
+                    <p id="stat-done" class="text-lg font-extrabold mt-0.5 text-emerald-400">0</p>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL POPUP -->
-    <div id="task-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 hidden">
-        <div class="bg-[#121216] border border-[#27272a] rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <h2 id="modal-title" class="text-lg font-bold text-white mb-4">Tambah Task Baru</h2>
+    <!-- MODAL SETTINGS -->
+    <div id="settings-modal" onclick="if(event.target===this) closeSettingsModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" style="background: var(--modal-backdrop); backdrop-filter: blur(8px);">
+        <div class="glass-panel sheet-enter rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <h2 class="text-base font-bold">Settings</h2>
+                </div>
+                <button onclick="closeSettingsModal()" aria-label="Tutup" class="w-8 h-8 rounded-full glass-card flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs text-secondary-theme mb-3">Pilih tema tampilan:</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="setTheme('dark')" id="theme-btn-dark" class="glass-card rounded-2xl p-4 flex flex-col items-center gap-2 cursor-pointer border-2 border-emerald-500">
+                    <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                    <span class="text-xs font-semibold">Dark Mode</span>
+                </button>
+                <button onclick="setTheme('light')" id="theme-btn-light" class="glass-card rounded-2xl p-4 flex flex-col items-center gap-2 cursor-pointer border-2 border-transparent">
+                    <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <span class="text-xs font-semibold">Light Mode</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT TASK -->
+    <div id="task-modal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" style="background: var(--modal-backdrop); backdrop-filter: blur(8px);">
+        <div class="glass-panel sheet-enter rounded-3xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="modal-title" class="text-lg font-extrabold">Tambah Task Baru</h2>
+                <button onclick="closeModal()" aria-label="Tutup" class="w-8 h-8 rounded-full glass-card flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
             <form onsubmit="handleFormSubmit(event)" class="space-y-4">
                 <input type="hidden" id="task-id">
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Judul Pekerjaan</label>
-                    <input type="text" id="form-title" required placeholder="Contoh: Bikin Banner Fastwork..." class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-indigo-500">
+                    <label class="block text-xs font-medium text-secondary-theme mb-1">Judul Pekerjaan</label>
+                    <input type="text" id="form-title" required placeholder="Contoh: Bikin Banner Fastwork..." class="input-glass w-full text-sm rounded-xl px-3.5 py-2.5">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Kategori</label>
-                        <select id="form-category" class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none">
+                        <label class="block text-xs font-medium text-secondary-theme mb-1">Kategori</label>
+                        <select id="form-category" class="input-glass w-full text-sm rounded-xl px-3 py-2.5">
                             <option value="Desain">Desain</option>
                             <option value="Fastwork">Fastwork</option>
                             <option value="Bumper">Bumper</option>
@@ -117,8 +745,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Prioritas</label>
-                        <select id="form-priority" class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none">
+                        <label class="block text-xs font-medium text-secondary-theme mb-1">Prioritas</label>
+                        <select id="form-priority" class="input-glass w-full text-sm rounded-xl px-3 py-2.5">
                             <option value="High">High</option>
                             <option value="Medium" selected>Medium</option>
                             <option value="Low">Low</option>
@@ -127,12 +755,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Tanggal Deadline</label>
-                        <input type="date" id="form-deadline" required class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none">
+                        <label class="block text-xs font-medium text-secondary-theme mb-1">Tanggal Deadline</label>
+                        <input type="date" id="form-deadline" required class="input-glass w-full text-sm rounded-xl px-3 py-2.5">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-400 mb-1">Status</label>
-                        <select id="form-status" class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none">
+                        <label class="block text-xs font-medium text-secondary-theme mb-1">Status</label>
+                        <select id="form-status" class="input-glass w-full text-sm rounded-xl px-3 py-2.5">
                             <option value="To Do">To Do</option>
                             <option value="In Progress">In Progress</option>
                             <option value="Completed">Completed</option>
@@ -140,24 +768,71 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-zinc-400 mb-1">Catatan Tambahan</label>
-                    <textarea id="form-notes" rows="2" placeholder="Link file, revisi, dll..." class="w-full bg-zinc-900 border border-[#27272a] text-sm rounded-xl px-3 py-2 text-zinc-200 focus:outline-none"></textarea>
+                    <label class="block text-xs font-medium text-secondary-theme mb-1">Catatan Tambahan</label>
+                    <textarea id="form-notes" rows="2" placeholder="Link file, revisi, jam briefing..." class="input-glass w-full text-sm rounded-xl px-3.5 py-2.5"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium rounded-xl cursor-pointer">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl cursor-pointer">Simpan</button>
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 glass-card rounded-xl text-sm font-medium cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold rounded-xl cursor-pointer shadow-lg shadow-emerald-500/25">Simpan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- SUPABASE JS CDN -->
+
+    <!-- MODAL PILIH STATUS (LONG PRESS) -->
+    <div id="status-picker-modal" onclick="if(event.target===this) closeStatusPicker()" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" style="background: var(--modal-backdrop); backdrop-filter: blur(8px);">
+        <div class="glass-panel sheet-enter rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-muted-theme font-semibold">Ubah Status</p>
+                    <h3 id="status-picker-title" class="text-sm font-extrabold truncate max-w-[210px]">Task</h3>
+                </div>
+                <button onclick="closeStatusPicker()" aria-label="Tutup" class="w-8 h-8 rounded-full glass-card flex items-center justify-center cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+                <button onclick="pickStatus('To Do')" class="w-full py-2.5 px-4 rounded-2xl glass-card text-left text-xs font-bold flex items-center justify-between cursor-pointer hover:border-emerald-500/40">
+                    <span>To Do</span>
+                    <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
+                </button>
+                <button onclick="pickStatus('In Progress')" class="w-full py-2.5 px-4 rounded-2xl glass-card text-left text-xs font-bold flex items-center justify-between cursor-pointer hover:border-amber-400/50">
+                    <span>In Progress</span>
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+                <button onclick="pickStatus('Completed')" class="w-full py-2.5 px-4 rounded-2xl glass-card text-left text-xs font-bold flex items-center justify-between cursor-pointer hover:border-emerald-400/50">
+                    <span>Completed</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <div id="delete-confirm-modal" onclick="if(event.target===this) closeDeleteModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" style="background: var(--modal-backdrop); backdrop-filter: blur(8px);">
+        <div class="glass-panel sheet-enter rounded-3xl w-full max-w-xs p-5 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-rose-400 font-semibold">Konfirmasi Hapus</p>
+                    <h3 class="text-sm font-extrabold mt-0.5">Hapus task ini?</h3>
+                </div>
+                <button onclick="closeDeleteModal()" aria-label="Tutup" class="w-8 h-8 rounded-full glass-card flex items-center justify-center cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs text-secondary-theme">Task <strong id="delete-task-title" class="text-[color:var(--text-primary)]"></strong> akan dihapus permanen.</p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 glass-card rounded-xl text-xs font-semibold cursor-pointer">Batal</button>
+                <button onclick="confirmDeleteTask()" class="px-4 py-2 bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold rounded-xl cursor-pointer shadow-lg shadow-rose-500/25">Hapus</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // Konfigurasi Supabase
         const SUPABASE_URL = 'https://wnrlyvvgwpfytjjlnoke.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_qDIhgn7HsMp7TuaqvuA7BA_RhivTTQ4';
-        
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let tasks = [];
@@ -165,132 +840,488 @@
         let currentViewMode = 'list';
         let viewMonth = new Date().getMonth();
         let viewYear = new Date().getFullYear();
-        let selectedDateStr = new Date().toISOString().split('T')[0];
+        let selectedDateStr = toLocalDateStr(new Date());
 
         const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const dayShortNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
+        const SVG_ICONS = {
+            check: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+            edit: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>`,
+            trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`,
+            synced: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+            error: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+        };
+
+        function toLocalDateStr(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str = '') {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function priorityRank(priority) {
+            if (priority === 'High') return 0;
+            if (priority === 'Medium') return 1;
+            return 2;
+        }
+
+        function priorityDotClass(priority) {
+            if (priority === 'High') return 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.7)]';
+            if (priority === 'Medium') return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.65)]';
+            return 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]';
+        }
+
+        function toneClass(priority) {
+            if (priority === 'High') return 'tone-high';
+            if (priority === 'Medium') return 'tone-medium';
+            return 'tone-low';
+        }
+
+        // Theme Settings
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('taskfu_theme', theme);
+            const darkBtn = document.getElementById('theme-btn-dark');
+            const lightBtn = document.getElementById('theme-btn-light');
+            if (darkBtn && lightBtn) {
+                darkBtn.classList.toggle('border-emerald-500', theme === 'dark');
+                darkBtn.classList.toggle('border-transparent', theme !== 'dark');
+                lightBtn.classList.toggle('border-emerald-500', theme === 'light');
+                lightBtn.classList.toggle('border-transparent', theme !== 'light');
+            }
+        }
+        function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+        setTheme(localStorage.getItem('taskfu_theme') || 'dark');
+
+        // Progress Drawer
+        function openProgressDrawer() {
+            updateProgressStats();
+            const drawer = document.getElementById('progress-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            drawer.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                drawer.classList.add('drawer-open');
+                backdrop.style.opacity = '1';
+            });
+        }
+        function closeProgressDrawer() {
+            const drawer = document.getElementById('progress-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            drawer.classList.remove('drawer-open');
+            backdrop.style.opacity = '0';
+            setTimeout(() => drawer.classList.add('hidden'), 320);
+        }
+
+        function updateProgressStats() {
+            const total = tasks.length;
+            const done = tasks.filter(t => t.status === 'Completed').length;
+            const inProg = tasks.filter(t => t.status === 'In Progress').length;
+            const todo = tasks.filter(t => t.status === 'To Do').length;
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+            const heroPctEl = document.getElementById('hero-progress-pct');
+            if (heroPctEl) heroPctEl.textContent = `${pct}%`;
+            const heroTitleEl = document.getElementById('hero-progress-title');
+            if (heroTitleEl) heroTitleEl.textContent = `${pct}% Selesai`;
+            const heroFracEl = document.getElementById('hero-progress-fraction');
+            if (heroFracEl) heroFracEl.textContent = `${done} / ${total} done`;
+
+            document.getElementById('drawer-progress-pct').textContent = `${pct}%`;
+            document.getElementById('drawer-progress-sub').textContent = `${done} / ${total} done`;
+
+            const activeTasks = tasks.filter(t => t.status === 'To Do' || t.status === 'In Progress');
+            const activeTotal = activeTasks.length;
+            const highCount = activeTasks.filter(t => t.priority === 'High').length;
+            const medCount = activeTasks.filter(t => t.priority === 'Medium').length;
+            const lowCount = activeTasks.filter(t => t.priority === 'Low').length;
+
+            document.getElementById('stat-high').textContent = highCount;
+            document.getElementById('stat-medium').textContent = medCount;
+            document.getElementById('stat-low').textContent = lowCount;
+            document.getElementById('stat-todo').textContent = todo;
+            document.getElementById('stat-progress').textContent = inProg;
+            document.getElementById('stat-done').textContent = done;
+
+            const C = 2 * Math.PI * 46;
+            const highLen = activeTotal ? (highCount / activeTotal) * C : 0;
+            const medLen = activeTotal ? (medCount / activeTotal) * C : 0;
+            const lowLen = activeTotal ? (lowCount / activeTotal) * C : 0;
+
+            const rHigh = document.getElementById('ring-high');
+            const rMed = document.getElementById('ring-medium');
+            const rLow = document.getElementById('ring-low');
+
+            rHigh.setAttribute('stroke-dasharray', `${highLen} ${C}`);
+            rHigh.setAttribute('stroke-dashoffset', `0`);
+            rMed.setAttribute('stroke-dasharray', `${medLen} ${C}`);
+            rMed.setAttribute('stroke-dashoffset', `${-highLen}`);
+            rLow.setAttribute('stroke-dasharray', `${lowLen} ${C}`);
+            rLow.setAttribute('stroke-dashoffset', `${-(highLen + medLen)}`);
+
+            const ringIds = [
+                ['hero-ring-high', 'hero-ring-medium', 'hero-ring-low'],
+                ['desk-ring-high', 'desk-ring-medium', 'desk-ring-low']
+            ];
+            ringIds.forEach(([hi, me, lo]) => {
+                const hHigh = document.getElementById(hi);
+                const hMed = document.getElementById(me);
+                const hLow = document.getElementById(lo);
+                if (hHigh && hMed && hLow) {
+                    hHigh.setAttribute('stroke-dasharray', `${highLen} ${C}`);
+                    hHigh.setAttribute('stroke-dashoffset', `0`);
+                    hMed.setAttribute('stroke-dasharray', `${medLen} ${C}`);
+                    hMed.setAttribute('stroke-dashoffset', `${-highLen}`);
+                    hLow.setAttribute('stroke-dasharray', `${lowLen} ${C}`);
+                    hLow.setAttribute('stroke-dashoffset', `${-(highLen + medLen)}`);
+                }
+            });
+            const dPct = document.getElementById('desk-progress-pct');
+            if (dPct) dPct.textContent = `${pct}%`;
+            const dFrac = document.getElementById('desk-progress-fraction');
+            if (dFrac) dFrac.textContent = `${done} / ${total} done`;
+            const dsH = document.getElementById('desk-stat-high');
+            const dsM = document.getElementById('desk-stat-medium');
+            const dsL = document.getElementById('desk-stat-low');
+            if (dsH) dsH.textContent = highCount;
+            if (dsM) dsM.textContent = medCount;
+            if (dsL) dsL.textContent = lowCount;
+            const hsHigh = document.getElementById('hero-stat-high');
+            const hsMed = document.getElementById('hero-stat-medium');
+            const hsLow = document.getElementById('hero-stat-low');
+            if (hsHigh) hsHigh.textContent = highCount;
+            if (hsMed) hsMed.textContent = medCount;
+            if (hsLow) hsLow.textContent = lowCount;
+        }
+
+        // Supabase Fetch
         async function fetchTasks() {
-            const statusEl = document.getElementById('sync-status');
             try {
                 const { data, error } = await _supabase.from('tasks').select('*');
                 if (error) throw error;
-                
+
                 tasks = data || [];
                 tasks.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-                
-                statusEl.textContent = "Synced Live";
-                statusEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-normal border border-emerald-500/30";
-                
+
+                updateProgressStats();
+                renderCarousel();
                 renderTasks();
                 renderCalendar();
+                if (currentViewMode === 'calendar-detail') renderCalendarDetail();
             } catch (err) {
                 console.error("Supabase error:", err);
-                statusEl.textContent = "Connection Error";
-                statusEl.className = "text-xs px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 font-normal border border-red-500/30";
+                const listEl = document.getElementById('task-list');
+                if (listEl) {
+                    listEl.innerHTML = `<div class="text-center py-10 px-4 glass-panel rounded-3xl text-rose-400 text-xs">Gagal memuat data dari Supabase: ${escapeHtml(err.message || 'Cek RLS Policy / API Key / Koneksi')}</div>`;
+                }
+            }
+        }
+
+        // Format tanggal: Hari ini / Besok / Kemarin / [19 Jan]
+        const monthShortId = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        function formatTaskDateLabel(dateStr) {
+            if (!dateStr) return '';
+            const today = new Date();
+            const todayStr = toLocalDateStr(today);
+            const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+            const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+
+            if (dateStr === todayStr) return 'Hari ini';
+            if (dateStr === toLocalDateStr(tomorrow)) return 'Besok';
+            if (dateStr === toLocalDateStr(yesterday)) return 'Kemarin';
+
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length === 3) {
+                const day = parts[2];
+                const mon = monthShortId[(parts[1] - 1)] || '';
+                return `${day} ${mon}`;
+            }
+            return dateStr;
+        }
+
+        function getCarouselSubtitle(task) {
+            const today = new Date();
+            const todayStr = toLocalDateStr(today);
+            const tomorrowStr = toLocalDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
+            const yesterdayStr = toLocalDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
+            const dl = task.deadline || '';
+
+            if (dl < todayStr) {
+                if (task.status === 'In Progress') {
+                    const pastLabel = dl === yesterdayStr ? 'kemarin' : formatTaskDateLabel(dl);
+                    return `Deadline sudah lewat, ${pastLabel}`;
+                }
+                return 'Yang ini belum dikerjain';
+            }
+            if (dl === todayStr) return 'Harus selesai hari ini';
+            if (dl === tomorrowStr) return 'Harus selesai besok';
+            return `Harus selesai ${formatTaskDateLabel(dl)}`;
+        }
+
+        // Carousel: maksimal 6 task (To Do & In Progress), tanpa progress bar
+        function renderCarousel() {
+            const todayStr = toLocalDateStr(new Date());
+            const headingEl = document.getElementById('carousel-heading');
+            const badgeEl = document.getElementById('carousel-badge');
+            const trackEl = document.getElementById('todo-carousel');
+
+            const activeTasks = tasks.filter(t => t.status === 'To Do' || t.status === 'In Progress');
+            const todayItems = activeTasks.filter(t => t.deadline === todayStr);
+
+            let items;
+            if (todayItems.length > 0) {
+                headingEl.textContent = 'To-Do Hari Ini';
+                if (badgeEl) badgeEl.textContent = 'Hari Ini';
+                const rest = activeTasks
+                    .filter(t => t.deadline !== todayStr)
+                    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline) || priorityRank(a.priority) - priorityRank(b.priority));
+                items = [...todayItems, ...rest].slice(0, 12);
+            } else {
+                headingEl.textContent = 'To-Do Mendatang';
+                if (badgeEl) badgeEl.textContent = 'Mendatang';
+                items = [...activeTasks]
+                    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline) || priorityRank(a.priority) - priorityRank(b.priority))
+                    .slice(0, 12);
+            }
+
+            if (items.length === 0) {
+                trackEl.innerHTML = `<div class="w-full glass-card rounded-3xl p-5 text-xs text-muted-theme text-center">Tidak ada task To Do atau In Progress.</div>`;
+                return;
+            }
+
+            trackEl.innerHTML = items.map(t => {
+                const chipBg = t.priority === 'High' ? 'bg-white/25 text-white' : 'bg-black/15 text-current';
+                const dateLabel = formatTaskDateLabel(t.deadline);
+                const subtitle = getCarouselSubtitle(t);
+
+                const noteText = (t.notes && t.notes.trim()) ? t.notes.trim() : 'Tidak ada catatan';
+                return `
+                <div onclick="editTaskById(${t.id})" class="hero-slide-card ${toneClass(t.priority)} flex flex-col justify-between min-h-[132px]">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${chipBg}">${escapeHtml(t.category)}</span>
+                        <span class="text-[11px] font-bold opacity-85">${escapeHtml(dateLabel)}</span>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2">${escapeHtml(t.title)}</h4>
+                    <p class="mt-3 text-[11px] font-medium opacity-85 truncate w-full">${escapeHtml(noteText)}</p>
+                </div>`;
+            }).join('');
+        }
+
+        // View & Pill State
+        function updateNavPillState() {
+            const pill = document.getElementById('main-nav-pill');
+            const btnList = document.getElementById('btn-list');
+            const btnCal = document.getElementById('btn-calendar');
+
+            if (currentViewMode === 'calendar-detail') {
+                pill.classList.add('is-collapsed');
+            } else {
+                pill.classList.remove('is-collapsed');
+                if (currentViewMode === 'list') {
+                    btnList.className = "flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25";
+                    btnCal.className = "flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition text-secondary-theme hover:text-current";
+                } else {
+                    btnCal.className = "flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25";
+                    btnList.className = "flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition text-secondary-theme hover:text-current";
+                }
             }
         }
 
         function switchView(mode) {
             currentViewMode = mode;
-            const listView = document.getElementById('list-view-container');
-            const calView = document.getElementById('calendar-view-container');
-            const btnList = document.getElementById('btn-list');
-            const btnCal = document.getElementById('btn-calendar');
-            const filterContainer = document.getElementById('filter-container');
+            document.getElementById('list-view-container').classList.add('hidden');
+            document.getElementById('calendar-view-container').classList.add('hidden');
+            document.getElementById('calendar-detail-container').classList.add('hidden');
 
             if (mode === 'list') {
-                listView.classList.remove('hidden');
-                calView.classList.add('hidden');
-                filterContainer.classList.remove('hidden');
-                btnList.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition bg-indigo-600 text-white cursor-pointer";
-                btnCal.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white cursor-pointer";
+                document.getElementById('list-view-container').classList.remove('hidden');
+                renderCarousel();
                 renderTasks();
-            } else {
-                listView.classList.add('hidden');
-                calView.classList.remove('hidden');
-                filterContainer.classList.add('hidden');
-                btnCal.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition bg-indigo-600 text-white cursor-pointer";
-                btnList.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition text-zinc-400 hover:text-white cursor-pointer";
+            } else if (mode === 'calendar') {
+                document.getElementById('calendar-view-container').classList.remove('hidden');
                 renderCalendar();
+            } else if (mode === 'calendar-detail') {
+                document.getElementById('calendar-detail-container').classList.remove('hidden');
+                renderCalendarDetail();
             }
+            updateNavPillState();
+        }
+
+        function exitCalendarDetail() { switchView('calendar'); }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            renderTasks();
         }
 
         function filterStatus(status) {
             currentFilterStatus = status;
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = "tab-btn px-4 py-1.5 rounded-xl border border-[#27272a] text-zinc-400 text-sm font-medium cursor-pointer";
-                if(btn.textContent.includes(status) || (status === 'all' && btn.textContent === 'Semua')) {
-                    btn.className = "tab-btn px-4 py-1.5 rounded-xl border border-zinc-600 bg-zinc-800 text-white text-sm font-medium cursor-pointer";
-                }
+                const isActive = btn.dataset.status === status;
+                btn.className = isActive
+                    ? "tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition bg-emerald-500 text-slate-950"
+                    : "tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition glass-card text-secondary-theme";
             });
             renderTasks();
         }
 
+        let statusPickerTaskId = null;
+        function openStatusPicker(taskId) {
+            const t = tasks.find(item => String(item.id) === String(taskId));
+            if (!t) return;
+            statusPickerTaskId = t.id;
+            document.getElementById('status-picker-title').textContent = t.title;
+            document.getElementById('status-picker-modal').classList.remove('hidden');
+        }
+        function closeStatusPicker() {
+            statusPickerTaskId = null;
+            document.getElementById('status-picker-modal').classList.add('hidden');
+        }
+        async function pickStatus(newStatus) {
+            if (!statusPickerTaskId) return;
+            const id = statusPickerTaskId;
+            closeStatusPicker();
+            await updateTaskStatus(id, newStatus);
+        }
+
+        function renderTaskRowHtml(t, allowSwipe = true) {
+            const isDone = t.status === 'Completed';
+            const dateLabel = formatTaskDateLabel(t.deadline);
+            const innerCard = `
+                <div class="${allowSwipe ? 'swipe-surface ' : ''}glass-card rounded-[1.25rem] px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer ${isDone ? 'opacity-55' : ''}" onclick="if(!event.target.closest('button')) openStatusPicker(${t.id})">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${priorityDotClass(t.priority)}" title="${escapeHtml(t.priority)}"></span>
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-bold truncate ${isDone ? 'line-through text-muted-theme' : ''}">${escapeHtml(t.title)}</h3>
+                            <p class="text-[11px] text-secondary-theme truncate">${escapeHtml(t.category)} • ${escapeHtml(dateLabel)}${t.notes ? ' • ' + escapeHtml(t.notes) : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="event.stopPropagation(); editTaskById(${t.id})" aria-label="Edit" class="w-7 h-7 rounded-lg glass-card flex items-center justify-center text-secondary-theme hover:text-current cursor-pointer">${SVG_ICONS.edit}</button>
+                        <button onclick="event.stopPropagation(); deleteTask(${t.id})" aria-label="Hapus" class="w-7 h-7 rounded-lg glass-card flex items-center justify-center text-secondary-theme hover:text-rose-400 cursor-pointer">${SVG_ICONS.trash}</button>
+                    </div>
+                </div>`;
+            if (!allowSwipe) return innerCard;
+            return `
+                <div class="swipe-row-wrap" data-task-id="${t.id}" data-is-done="${isDone}">
+                    <div class="swipe-underlay">
+                        ${isDone ? '' : '<span>Swipe kanan</span>'}
+                    </div>
+                    ${innerCard}
+                </div>`;
+        }
+
         function renderTasks() {
             const listEl = document.getElementById('task-list');
-            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            const searchVal = document.getElementById('search-input').value;
+            const searchQuery = searchVal.toLowerCase();
             const catFilter = document.getElementById('category-filter').value;
+            const clearBtn = document.getElementById('btn-clear-search');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !searchVal);
+                clearBtn.classList.toggle('flex', Boolean(searchVal));
+            }
 
-            const filtered = tasks.filter(t => {
+            let filtered = tasks.filter(t => {
                 const matchStatus = currentFilterStatus === 'all' || t.status === currentFilterStatus;
                 const matchCat = !catFilter || t.category === catFilter;
-                const matchSearch = t.title.toLowerCase().includes(searchQuery);
+                const matchSearch = (t.title || '').toLowerCase().includes(searchQuery) || (t.notes || '').toLowerCase().includes(searchQuery);
                 return matchStatus && matchCat && matchSearch;
             });
 
+            if (currentFilterStatus === 'all') {
+                filtered = [...filtered].sort((a, b) => {
+                    const aDone = a.status === 'Completed' ? 1 : 0;
+                    const bDone = b.status === 'Completed' ? 1 : 0;
+                    if (aDone !== bDone) return aDone - bDone;
+                    if (aDone === 0) {
+                        const pDiff = priorityRank(a.priority) - priorityRank(b.priority);
+                        if (pDiff !== 0) return pDiff;
+                        return new Date(a.deadline) - new Date(b.deadline);
+                    }
+                    return priorityRank(b.priority) - priorityRank(a.priority);
+                });
+            }
+
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-16 bg-[#121216] border border-[#27272a] rounded-2xl text-zinc-500 text-sm">Belum ada task yang sesuai.</div>`;
+                listEl.innerHTML = `<div class="text-center py-14 glass-panel rounded-3xl text-muted-theme text-sm">Belum ada task yang sesuai.</div>`;
                 return;
             }
 
-            listEl.innerHTML = filtered.map(t => `
-                <div class="bg-[#121216]/40 hover:bg-[#121216]/80 border border-[#27272a] rounded-2xl p-4 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-start gap-3">
-                        <!-- Checklist otomatis ubah ke Completed -->
-                        <button onclick="markAsCompleted(${t.id})" title="Klik untuk selesaikan task" class="mt-1 w-5 h-5 rounded-lg border flex items-center justify-center transition cursor-pointer ${t.status === 'Completed' ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-600 hover:border-emerald-400'}">
-                            ${t.status === 'Completed' ? '✓' : ''}
-                        </button>
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h3 class="font-semibold text-white text-base ${t.status === 'Completed' ? 'line-through text-zinc-500' : ''}">${t.title}</h3>
-                                <span class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">${t.category}</span>
-                                <span class="text-xs px-2 py-0.5 rounded font-bold ${t.priority === 'High' ? 'bg-red-500/10 text-red-400' : t.priority === 'Medium' ? 'bg-amber-500/10 text-amber-400' : 'bg-indigo-500/10 text-indigo-400'}">${t.priority}</span>
-                            </div>
-                            <p class="text-xs text-zinc-400 mt-1">${t.notes || 'Tidak ada catatan'}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#27272a]">
-                        <div class="text-right">
-                            <span class="text-xs font-medium block text-zinc-400">${t.deadline}</span>
-                            <!-- Tombol Shortcut Ubah Status Cepat -->
-                            <select onchange="updateTaskStatus(${t.id}, this.value)" class="text-[10px] px-2 py-0.5 rounded-full mt-1 bg-zinc-900 border border-[#27272a] text-zinc-300 focus:outline-none cursor-pointer">
-                                <option value="To Do" ${t.status === 'To Do' ? 'selected' : ''}>To Do</option>
-                                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
-                                <option value="Completed" ${t.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick='editTask(${JSON.stringify(t)})' class="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg cursor-pointer" title="Edit">✏️</button>
-                            <button onclick="deleteTask(${t.id})" class="p-2 text-zinc-400 hover:text-red-400 hover:bg-zinc-800 rounded-lg cursor-pointer" title="Hapus">🗑️</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            listEl.innerHTML = filtered.map(t => renderTaskRowHtml(t, true)).join('');
+
+            attachSwipeHandlers();
         }
 
-        function openModal() {
+        function attachSwipeHandlers() {
+            document.querySelectorAll('.swipe-row-wrap').forEach(wrap => {
+                const surface = wrap.querySelector('.swipe-surface');
+                const taskId = wrap.dataset.taskId;
+                const isDone = wrap.dataset.isDone === 'true';
+                if (!surface || isDone) return;
+
+                let startX = 0;
+                let currentX = 0;
+                let dragging = false;
+
+                const onStart = (clientX) => {
+                    startX = clientX;
+                    currentX = 0;
+                    dragging = true;
+                    surface.classList.add('is-dragging');
+                };
+
+                const onMove = (clientX) => {
+                    if (!dragging) return;
+                    const deltaX = clientX - startX;
+                    if (deltaX > 0) {
+                        currentX = Math.min(deltaX, 140);
+                        surface.style.transform = `translateX(${currentX}px)`;
+                    }
+                };
+
+                const onEnd = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    surface.classList.remove('is-dragging');
+                    if (currentX >= 85) {
+                        surface.style.transform = 'translateX(100%)';
+                        surface.style.opacity = '0';
+                        setTimeout(() => markAsCompleted(taskId), 180);
+                    } else {
+                        surface.style.transform = 'translateX(0px)';
+                    }
+                };
+
+                surface.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button')) return;
+                    onStart(e.clientX);
+                    surface.setPointerCapture(e.pointerId);
+                });
+                surface.addEventListener('pointermove', (e) => onMove(e.clientX));
+                surface.addEventListener('pointerup', onEnd);
+                surface.addEventListener('pointercancel', onEnd);
+            });
+        }
+
+        // Modal CRUD
+        function openModal(presetDate = null) {
             document.getElementById('modal-title').textContent = "Tambah Task Baru";
             document.getElementById('task-id').value = "";
             document.getElementById('form-title').value = "";
             document.getElementById('form-notes').value = "";
+            document.getElementById('form-deadline').value = presetDate || selectedDateStr || toLocalDateStr(new Date());
+            document.getElementById('form-status').value = "To Do";
+            document.getElementById('form-priority').value = "Medium";
             document.getElementById('task-modal').classList.remove('hidden');
         }
+        function closeModal() { document.getElementById('task-modal').classList.add('hidden'); }
 
-        function closeModal() {
-            document.getElementById('task-modal').classList.add('hidden');
-        }
-
-        function editTask(t) {
+        function editTaskById(id) {
+            const t = tasks.find(item => String(item.id) === String(id));
+            if (!t) return;
             document.getElementById('modal-title').textContent = "Edit Task";
             document.getElementById('task-id').value = t.id;
             document.getElementById('form-title').value = t.title;
@@ -305,65 +1336,73 @@
         async function handleFormSubmit(e) {
             e.preventDefault();
             const id = document.getElementById('task-id').value;
-            const title = document.getElementById('form-title').value;
-            const category = document.getElementById('form-category').value;
-            const priority = document.getElementById('form-priority').value;
-            const deadline = document.getElementById('form-deadline').value;
-            const status = document.getElementById('form-status').value;
-            const notes = document.getElementById('form-notes').value;
+            const payload = {
+                title: document.getElementById('form-title').value,
+                category: document.getElementById('form-category').value,
+                priority: document.getElementById('form-priority').value,
+                deadline: document.getElementById('form-deadline').value,
+                status: document.getElementById('form-status').value,
+                notes: document.getElementById('form-notes').value
+            };
 
             if (id) {
-                const { error } = await _supabase.from('tasks').update({ title, category, priority, deadline, status, notes }).eq('id', id);
-                if (error) alert("Gagal update: " + error.message);
+                const { error } = await _supabase.from('tasks').update(payload).eq('id', id);
+                if (error) return alert("Gagal update: " + error.message);
             } else {
-                const newId = Date.now();
-                const { error } = await _supabase.from('tasks').insert([{ id: newId, title, category, priority, deadline, status, notes }]);
-                if (error) alert("Gagal tambah: " + error.message);
+                const { error } = await _supabase.from('tasks').insert([{ id: Date.now(), ...payload }]);
+                if (error) return alert("Gagal tambah: " + error.message);
             }
 
+            selectedDateStr = payload.deadline;
             closeModal();
             fetchTasks();
         }
 
-        async function deleteTask(id) {
-            if(confirm('Yakin ingin menghapus task ini?')) {
-                const { error } = await _supabase.from('tasks').delete().eq('id', id);
-                if (error) {
-                    alert("Gagal hapus: " + error.message);
-                } else {
-                    fetchTasks();
-                }
-            }
+        let deleteTargetTaskId = null;
+        function deleteTask(id) {
+            const t = tasks.find(item => String(item.id) === String(id));
+            deleteTargetTaskId = id;
+            const titleEl = document.getElementById('delete-task-title');
+            if (titleEl) titleEl.textContent = t ? `"${t.title}"` : 'ini';
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        }
+        function closeDeleteModal() {
+            deleteTargetTaskId = null;
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        }
+        async function confirmDeleteTask() {
+            if (deleteTargetTaskId === null) return;
+            const id = deleteTargetTaskId;
+            closeDeleteModal();
+            const { error } = await _supabase.from('tasks').delete().eq('id', id);
+            if (error) alert("Gagal hapus: " + error.message);
+            else fetchTasks();
         }
 
         async function markAsCompleted(id) {
             const { error } = await _supabase.from('tasks').update({ status: 'Completed' }).eq('id', id);
-            if (error) {
-                alert("Gagal update status: " + error.message);
-            } else {
-                fetchTasks();
-            }
+            if (error) alert("Gagal update status: " + error.message);
+            else fetchTasks();
         }
 
         async function updateTaskStatus(id, newStatus) {
             const { error } = await _supabase.from('tasks').update({ status: newStatus }).eq('id', id);
-            if (error) {
-                alert("Gagal update status: " + error.message);
-            } else {
-                fetchTasks();
-            }
+            if (error) alert("Gagal update status: " + error.message);
+            else fetchTasks();
         }
 
+        // Calendar Month Grid
         function changeMonth(dir) {
             viewMonth += dir;
-            if(viewMonth > 11) { viewMonth = 0; viewYear++; }
-            if(viewMonth < 0) { viewMonth = 11; viewYear--; }
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            if (viewMonth < 0) { viewMonth = 11; viewYear--; }
             renderCalendar();
         }
-
         function resetToCurrentMonth() {
-            viewMonth = new Date().getMonth();
-            viewYear = new Date().getFullYear();
+            const now = new Date();
+            viewMonth = now.getMonth();
+            viewYear = now.getFullYear();
+            selectedDateStr = toLocalDateStr(now);
             renderCalendar();
         }
 
@@ -372,67 +1411,132 @@
             const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay();
             const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
             const grid = document.getElementById('calendar-grid');
-            
-            let html = '';
-            for(let i=0; i<firstDayIndex; i++) {
-                html += `<div class="min-h-[95px] p-2 rounded-xl border border-zinc-900 bg-zinc-900/20"></div>`;
-            }
+            const todayStr = toLocalDateStr(new Date());
 
-            for(let i=1; i<=totalDays; i++) {
-                const dStr = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+            let html = '';
+            for (let i = 0; i < firstDayIndex; i++) {
+                html += `<div class="min-h-[86px] p-2 rounded-2xl glass-card opacity-35"></div>`;
+            }
+            for (let i = 1; i <= totalDays; i++) {
+                const dStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
                 const dayTasks = tasks.filter(t => t.deadline === dStr);
-                const isSelected = selectedDateStr === dStr ? 'border-indigo-500 bg-indigo-600/10' : 'border-[#27272a] bg-zinc-900';
+                const hasTasks = dayTasks.length > 0;
+                const isToday = dStr === todayStr;
+                const isSelected = dStr === selectedDateStr;
+                const borderClass = isSelected ? 'border-emerald-400 ring-1 ring-emerald-400/40' : isToday ? 'border-emerald-500/40' : 'border-subtle-theme';
 
                 html += `
-                    <div onclick="selectDate('${dStr}')" class="min-h-[95px] p-2 rounded-xl border ${isSelected} cursor-pointer flex flex-col justify-between transition hover:border-indigo-500">
+                    <div onclick="handleCalendarDateClick('${dStr}', ${hasTasks})"
+                        class="min-h-[86px] p-2 rounded-2xl glass-card border ${borderClass} cursor-pointer flex flex-col justify-between">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-zinc-300">${i}</span>
-                            ${dayTasks.length > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-bold">${dayTasks.length}</span>` : ''}
+                            <span class="text-xs font-bold ${isToday ? 'text-emerald-400' : ''}">${i}</span>
+                            ${hasTasks ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold" title="Jumlah Task">${dayTasks.length}</span>` : ''}
                         </div>
-                        <div class="space-y-1">
-                            ${dayTasks.slice(0,2).map(t => {
-                                let dotColor = 'bg-indigo-500';
-                                if(t.priority === 'High') dotColor = 'bg-red-500';
-                                if(t.priority === 'Medium') dotColor = 'bg-amber-500';
-                                return `<div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-zinc-800/90 text-zinc-200 flex items-center gap-1.5 border-l-2 ${t.priority === 'High' ? 'border-red-500' : t.priority === 'Medium' ? 'border-amber-500' : 'border-indigo-500'}">
-                                    <span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>
-                                    <span class="${t.status === 'Completed' ? 'line-through text-zinc-500' : ''}">${t.title}</span>
-                                </div>`;
-                            }).join('')}
+                        <div class="space-y-1 mt-1">
+                            ${dayTasks.slice(0, 2).map(t => `
+                                <div class="text-[10px] truncate px-1.5 py-0.5 rounded-md glass-panel flex items-center gap-1.5 ${t.status === 'Completed' ? 'line-through opacity-50' : ''}">
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 ${priorityDotClass(t.priority)}"></span>
+                                    <span class="truncate">${escapeHtml(t.title)}</span>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 `;
             }
             grid.innerHTML = html;
-            renderCalendarDetails();
+            renderCalendarSideList();
         }
 
-        function selectDate(dStr) {
+        function renderCalendarSideList() {
+            const headingEl = document.getElementById('cal-side-date-heading');
+            const listEl = document.getElementById('cal-side-task-list');
+            if (!headingEl || !listEl || !selectedDateStr) return;
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            headingEl.textContent = `${dayShortNames[dateObj.getDay()]}, ${d} ${monthNames[m - 1]} ${y}`;
+            const dayTasks = tasks.filter(t => t.deadline === selectedDateStr);
+            if (dayTasks.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-muted-theme py-10 text-center glass-card rounded-2xl">Belum ada task di tanggal ini.</div>`;
+            } else {
+                listEl.innerHTML = dayTasks.map(t => renderTaskRowHtml(t, false)).join('');
+            }
+        }
+
+        function handleCalendarDateClick(dStr, hasTasks) {
             selectedDateStr = dStr;
-            renderCalendar();
+            const [y, m] = dStr.split('-').map(Number);
+            viewYear = y;
+            viewMonth = m - 1;
+            if (window.innerWidth > 768) {
+                renderCalendar();
+                renderCalendarSideList();
+            } else if (hasTasks) {
+                switchView('calendar-detail');
+            } else {
+                renderCalendar();
+            }
         }
 
-        function renderCalendarDetails() {
-            document.getElementById('selected-date-text').textContent = selectedDateStr;
-            const container = document.getElementById('calendar-date-tasks');
-            const matched = tasks.filter(t => t.deadline === selectedDateStr);
+        // Calendar Detail (Kolom Kiri List Task Saja)
+        function renderCalendarDetail() {
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const dayTasks = tasks.filter(t => t.deadline === selectedDateStr);
 
-            if(matched.length === 0) {
-                container.innerHTML = `<div class="text-xs text-zinc-500 italic">Tidak ada deadline task di tanggal ini.</div>`;
-                return;
+            document.getElementById('detail-date-heading').textContent = `${dayShortNames[dateObj.getDay()]}, ${d} ${monthNames[m - 1]} ${y}`;
+            document.getElementById('detail-task-count').textContent = `${dayTasks.length} Task`;
+
+            const stripEl = document.getElementById('week-strip');
+            let stripHtml = '';
+            for (let offset = -3; offset <= 3; offset++) {
+                const cur = new Date(y, m - 1, d + offset);
+                const dStr = toLocalDateStr(cur);
+                const count = tasks.filter(t => t.deadline === dStr).length;
+                const active = dStr === selectedDateStr;
+                stripHtml += `
+                    <button onclick="selectDetailDate('${dStr}')" class="rounded-2xl py-2.5 px-1 flex flex-col items-center gap-1 cursor-pointer transition ${active ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30' : 'glass-card'}">
+                        <span class="text-[10px] font-semibold ${active ? 'text-slate-900/80' : 'text-muted-theme'}">${dayShortNames[cur.getDay()]}</span>
+                        <span class="text-sm font-extrabold">${cur.getDate()}</span>
+                        <span class="w-1.5 h-1.5 rounded-full ${count > 0 ? (active ? 'bg-slate-950' : 'bg-emerald-400') : 'bg-transparent'}"></span>
+                    </button>
+                `;
+            }
+            stripEl.innerHTML = stripHtml;
+
+            const listEl = document.getElementById('detail-task-list');
+            if (dayTasks.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-muted-theme py-10 text-center glass-card rounded-2xl">Belum ada task di tanggal ini.</div>`;
+            } else {
+                listEl.innerHTML = dayTasks.map(t => renderTaskRowHtml(t, false)).join('');
             }
 
-            container.innerHTML = matched.map(t => `
-                <div class="bg-zinc-900 border border-[#27272a] rounded-xl p-3 flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-medium text-white ${t.status === 'Completed' ? 'line-through text-zinc-500' : ''}">${t.title}</h4>
-                        <p class="text-xs text-zinc-400">${t.category} • <span class="${t.priority === 'High' ? 'text-red-400 font-semibold' : 'text-zinc-300'}">${t.priority}</span></p>
-                    </div>
-                    <span class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">${t.status}</span>
+            const doneCount = dayTasks.filter(t => t.status === 'Completed').length;
+            const openCount = dayTasks.length - doneCount;
+            document.getElementById('detail-summary-stats').innerHTML = `
+                <div class="glass-card rounded-2xl p-3">
+                    <p class="text-[10px] text-muted-theme font-semibold">Total Task</p>
+                    <p class="text-xl font-extrabold mt-0.5">${dayTasks.length}</p>
                 </div>
-            `).join('');
+                <div class="glass-card rounded-2xl p-3">
+                    <p class="text-[10px] text-muted-theme font-semibold">Selesai</p>
+                    <p class="text-xl font-extrabold mt-0.5 text-emerald-400">${doneCount}</p>
+                </div>
+                <div class="glass-card rounded-2xl p-3 col-span-2 flex items-center justify-between px-4">
+                    <span class="text-xs text-secondary-theme font-medium">Masih berjalan</span>
+                    <span class="text-sm font-extrabold text-amber-400">${openCount}</span>
+                </div>
+            `;
         }
 
+        function selectDetailDate(dStr) {
+            selectedDateStr = dStr;
+            const [y, m] = dStr.split('-').map(Number);
+            viewYear = y;
+            viewMonth = m - 1;
+            renderCalendarDetail();
+        }
+
+        updateNavPillState();
         fetchTasks();
     </script>
 </body>
