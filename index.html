@@ -276,9 +276,9 @@
                 padding-bottom: 0.5rem;
             }
             #todo-carousel .hero-slide-card {
-                flex: 0 0 calc((100% - 1.75rem) / 3);
-                max-width: calc((100% - 1.75rem) / 3);
-                min-width: 240px;
+                flex: 0 0 272px;
+                max-width: 272px;
+                min-width: 272px;
             }
             #task-list {
                 display: grid;
@@ -344,14 +344,14 @@
             #btn-add-sidebar {
                 display: flex;
             }
-            /* Reserve dedicated left lane — override Tailwind mx-auto so it NEVER goes under the pillbox */
+            /* Reserve dedicated left lane — full width flush edge-to-edge on desktop */
             .main-shell {
-                margin-left: 92px !important;
-                margin-right: auto !important;
-                width: calc(100% - 92px);
-                max-width: 1400px;
-                padding-left: 1.25rem;
-                padding-right: 2rem;
+                margin-left: 84px !important;
+                margin-right: 0 !important;
+                width: calc(100% - 84px) !important;
+                max-width: none !important;
+                padding-left: 1rem !important;
+                padding-right: 1.25rem !important;
             }
         }
         @media (max-width: 768px) {
@@ -460,10 +460,10 @@
                 </div>
             </div>
 
-            <!-- DESKTOP 3-KOLOM ATAS: Kolom 1 Grafik + High/Med/Low, Kolom 2-3 Card Task (max 12) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+            <!-- DESKTOP ATAS: Box Grafik (max 940px) + Card Carousel (lebar card 840px / auto-fill di layar lebar) -->
+            <div class="flex flex-col md:flex-row gap-5 items-start">
                 <!-- Kolom 1 (Desktop only): Grafik Lingkaran + Keterangan High/Med/Low di kanan -->
-                <div onclick="openProgressDrawer()" class="hidden md:flex glass-panel rounded-3xl p-5 items-center justify-between gap-4 cursor-pointer hover:scale-[1.005] transition">
+                <div onclick="openProgressDrawer()" class="hidden md:flex glass-panel rounded-3xl p-5 items-center justify-between gap-4 cursor-pointer hover:scale-[1.005] transition w-full md:max-w-[330px] shrink-0">
                     <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
                         <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
                             <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="14"></circle>
@@ -492,8 +492,8 @@
                     </div>
                 </div>
 
-                <!-- Kolom 2 & 3: Card Task (Carousel di mobile, Grid 3 kolom max 12 di desktop) -->
-                <div class="md:col-span-2">
+                <!-- Kolom 2 & 3: Card Task (Carousel di mobile & desktop) -->
+                <div class="flex-1 min-w-0 w-full">
                     <div class="flex items-center justify-between mb-2.5">
                         <div class="flex items-center gap-2">
                             <h3 id="carousel-heading" class="text-sm font-extrabold tracking-tight">To-Do Hari Ini</h3>
